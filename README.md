@@ -1,174 +1,75 @@
+<div align="center">
+
 # Hide and Seek
 
-A two-player zero-sum game simulation built on **Game Theory** and **Linear Programming**. One player hides, the other seeks — the computer computes optimal mixed strategies for both sides using a custom two-phase Simplex solver, then plays the game round by round.
+**A two-player zero-sum game where the computer computes optimal mixed strategies for both sides using a custom two-phase Simplex solver and Nash equilibrium from game theory.**
 
----
+![Java](https://img.shields.io/badge/Java-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)
+![Angular](https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white)
 
-## Interface
-
-**1D Linear Map Mode**
-
-![1D Linear Map Interface](frontend/hide_and_seek/public/assets/main_interface_1D.png)
-
-**2D Grid Map Mode**
-
-![2D Grid Map Interface](frontend/hide_and_seek/public/assets/main_interface_2D.png)
+</div>
 
 ---
 
 ## Overview
 
-The game models a classic hide-and-seek scenario as a zero-sum matrix game. Given a set of hiding spots with associated difficulty ratings, the backend:
+The game models a classic hide-and-seek scenario as a zero-sum matrix game. Given a set of hiding spots with difficulty ratings, the backend constructs a payoff matrix, solves for the Nash equilibrium mixed strategies via a two-phase Simplex LP, then plays rounds where user choices are resolved against the computer's optimal probability distribution. Two map modes change how the payoff matrix is constructed.
 
-1. Constructs a **payoff matrix** encoding the strategic interaction between hider and seeker.
-2. Solves for the **Nash equilibrium** (optimal mixed strategies) using a two-phase Simplex solver over a Linear Program derived from the matrix game.
-3. Plays individual rounds or runs full simulations, tracking scores across multiple rounds.
+---
 
-The frontend provides an interactive Angular interface where the user picks a role (hider or seeker), selects a map mode, chooses a spot, and sees the result alongside the full payoff matrix and probability distributions.
+## Screenshots
+
+<div align="center">
+  <img src="frontend/hide_and_seek/public/assets/main_interface_1D.png" width="49%" alt="1D Linear Map" />
+  <img src="frontend/hide_and_seek/public/assets/main_interface_2D.png" width="49%" alt="2D Grid Map" />
+</div>
+
+---
+
+## Features
+
+- 1D linear map mode — payoff based on spot difficulty and adjacency
+- 2D grid map mode — payoff uses Manhattan distance between spots
+- Nash equilibrium computation via custom two-phase Simplex solver
+- Play mode: user picks a spot, computer draws from its optimal mixed strategy
+- Simulation mode: run configurable number of rounds automatically with aggregate stats
+- Full payoff matrix and probability distribution displayed per round
 
 ---
 
 ## Tech Stack
 
-| Layer    | Technology                          |
-|----------|-------------------------------------|
-| Backend  | Java 17, Spring Boot 3.2.5, Maven   |
-| Solver   | Custom two-phase Simplex (Java)     |
-| Frontend | Angular 17+, TypeScript             |
-| Comms    | RESTful HTTP (JSON)                 |
-
----
-
-## Project Structure
-
-```
-Hide-and-Seek/
-├── backend/
-│   └── hide-and-seek/
-│       └── src/main/java/hns/
-│           ├── controller/
-│           │   └── GameController.java       # REST endpoints
-│           ├── model/
-│           │   ├── GameSettings.java
-│           │   ├── GameResult.java
-│           │   ├── SimulationSettings.java
-│           │   ├── SimulationResults.java
-│           │   ├── HidingSpot.java
-│           │   ├── PlayerRole.java
-│           │   └── Difficulty.java
-│           ├── service/
-│           │   ├── GameService.java          # Round logic and simulation
-│           │   ├── LPSolverService.java      # LP formulation from payoff matrix
-│           │   └── PayoffMatrixService.java  # Matrix construction strategies
-│           └── solver/
-│               ├── SimplexSolver.java        # Two-phase Simplex implementation
-│               └── SolverService.java
-└── frontend/
-    └── hide_and_seek/
-        └── src/app/
-            ├── components/
-            │   ├── spot-setup/               # Role and map mode selection
-            │   ├── map/                      # 2D interactive map
-            │   ├── linear-map/               # 1D linear spot layout
-            │   ├── spot-data/                # Spot detail panel
-            │   └── results/                  # Payoff matrix, probabilities, scores
-            ├── services/
-            │   ├── solver.service.ts         # HTTP calls to the backend
-            │   ├── solver-state.service.ts   # Reactive game state
-            │   └── game-data.service.ts      # Shared spot and mode data
-            └── models/
-```
-
----
-
-## How It Works
-
-### Payoff Matrix Construction
-
-Three strategies are supported depending on the map mode:
-
-- **Standard 1D** — payoff based on raw spot difficulty values.
-- **1D Proximity-aware** — payoff accounts for adjacency between spots on the linear map.
-- **2D Manhattan Proximity-aware** — payoff uses Manhattan distance on the grid map.
-
-### Linear Program and Simplex Solver
-
-The payoff matrix is converted to a standard LP. The solver finds the optimal mixed strategy (probability distribution over spots) for both hider and seeker. The value of the game (expected payoff at equilibrium) is also returned.
-
-### Gameplay
-
-- **Play mode** — the user picks a spot; the computer draws from its optimal mixed strategy; the result (found / not found) is resolved and scored.
-- **Simulation mode** — a configurable number of rounds are played automatically, and aggregate statistics are returned.
-
----
-
-## API Reference
-
-Base URL: `http://localhost:8080/api/game`
-
-| Method | Endpoint    | Description                              |
-|--------|-------------|------------------------------------------|
-| POST   | `/play`     | Play a single round with given settings  |
-| POST   | `/simulate` | Run a multi-round simulation             |
-
-### POST `/play` — Request Body
-
-```json
-{
-  "spots": [...],
-  "playerRole": "HIDER",
-  "mapMode": "1D",
-  "pickedSpot": 2
-}
-```
-
-### POST `/simulate` — Request Body
-
-```json
-{
-  "spots": [...],
-  "mapMode": "2D",
-  "rounds": 100
-}
-```
+| Layer | Technology |
+|-------|------------|
+| Backend | Java 17, Spring Boot 3.2.5, Maven |
+| Solver | Custom two-phase Simplex (Java) — LP derived from payoff matrix |
+| Frontend | Angular 17+, TypeScript |
+| API | RESTful HTTP (JSON) |
 
 ---
 
 ## Running Locally
 
-### Prerequisites
+**Prerequisites:** Java 17+, Maven, Node.js 18+
 
-- Java 17+
-- Maven 3.8+
-- Node.js 18+ and npm
-
-### Backend
-
+**Backend**
 ```bash
 cd backend/hide-and-seek
 ./mvnw spring-boot:run
 ```
+API available at `http://localhost:8080`
 
-The server starts on `http://localhost:8080`.
-
-### Frontend
-
+**Frontend**
 ```bash
 cd frontend/hide_and_seek
 npm install
 npm run start
 ```
-
-The app is served on `http://localhost:4200`.
-
----
-
-## Map Modes
-
-| Mode | Description                                                                 |
-|------|-----------------------------------------------------------------------------|
-| 1D   | Spots are arranged on a linear path. Proximity affects the payoff matrix.   |
-| 2D   | Spots are placed on a 2D grid. Manhattan distance shapes the payoff matrix. |
+App available at `http://localhost:4200`
 
 ---
 
+## Authors
+
+Jana Rashed · Yousef Walid · Nour El Atawy
